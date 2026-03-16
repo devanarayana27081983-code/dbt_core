@@ -1,0 +1,60 @@
+# profiles.yml — dbt 1.11.7 + dbt-snowflake 1.11.3
+# Save to: ~/.dbt/profiles.yml
+# NEVER commit this file to git (add to .gitignore)
+
+aum_snowflake:
+  target: dev
+
+  outputs:
+
+    # ── Development ────────────────────────────────────────────────────────
+    dev:
+      type: snowflake
+      account:   "{{ env_var('ZRUYLJZ-PS35257') }}"       # e.g. ab12345.us-east-1
+      user:      "{{ env_var('MAKAAMDEVA') }}"
+      password:  "{{ env_var('Call@198308Call') }}"
+
+      role:      "{{ env_var('ACCOUNTADMIN',      'TRANSFORMER') }}"
+      database:  "{{ env_var('DBT_DB',  'AUM_DB') }}"
+      warehouse: "{{ env_var('DBT_WH', 'COMPUTE_WH') }}"
+      schema:    dbt_dev
+
+      threads: 4
+      client_session_keep_alive: false
+      query_tag: "dbt_aum_dq_dev"
+
+      # ── Optional: key-pair auth (recommended over password) ──────────────
+      # authenticator: snowflake            # comment out password above
+      # private_key_path:        "{{ env_var('SF_PRIVATE_KEY_PATH') }}"
+      # private_key_passphrase:  "{{ env_var('SF_PRIVATE_KEY_PASSPHRASE', '') }}"
+
+      # ── Optional: OAuth / SSO ─────────────────────────────────────────────
+      # authenticator: externalbrowser      # comment out password above
+
+    # ── Staging / CI ───────────────────────────────────────────────────────
+    staging:
+      type: snowflake
+      account:   "{{ env_var('ZRUYLJZ-PS35257') }}"
+      user:      "{{ env_var('MAKAAMDEVA') }}"
+      password:  "{{ env_var('Call@198308Call') }}"
+      role:      "{{ env_var('ACCOUNTADMIN',      'TRANSFORMER') }}"
+      database:  "{{ env_var('DBT_DB',  'AUM_DB') }}"
+      warehouse: "{{ env_var('DBT_WH', 'COMPUTE_WH') }}"
+      schema:    dbt_staging
+      threads: 8
+      query_tag: "dbt_aum_dq_staging"
+
+    # ── Production ─────────────────────────────────────────────────────────
+    prod:
+      type: snowflake
+      account:   "{{ env_var('SNOWFLAKE_ACCOUNT_PROD') }}"
+      user:      "{{ env_var('SNOWFLAKE_USER_PROD') }}"
+      # Key-pair strongly recommended for prod (no plaintext passwords)
+      private_key_path:       "{{ env_var('SF_PRIVATE_KEY_PATH') }}"
+      private_key_passphrase: "{{ env_var('SF_PRIVATE_KEY_PASSPHRASE', '') }}"
+      role:      "{{ env_var('SNOWFLAKE_ROLE_PROD',      'TRANSFORMER_PROD') }}"
+      database:  "{{ env_var('SNOWFLAKE_DATABASE_PROD',  'AUM_PROD_DB') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE_PROD', 'TRANSFORM_WH') }}"
+      schema:    dbt_prod
+      threads: 16
+      query_tag: "dbt_aum_dq_prod"

@@ -1,0 +1,84 @@
+version: 2
+
+models:
+
+  - name: mart_aum_orders_clean
+    description: "Trusted AUM orders mart. Only rows that passed ALL DQ checks."
+    config:
+      tags: ["marts", "aum"]
+
+    columns:
+      - name: portfolio_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: dq_quality_label
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['PASS']
+
+      - name: aum_usd
+        data_tests:
+          - not_null
+          - assert_column_values_between:
+              arguments:
+                min_val: 1
+                max_val: 1000000000
+
+      - name: inception_date
+        data_tests:
+          - not_null
+
+      - name: last_review_date
+        data_tests:
+          - not_null
+
+      - name: _loaded_at
+        data_tests:
+          - not_null
+
+  - name: mart_aum_dq_report
+    description: "Single-row aggregate DQ report."
+    config:
+      tags: ["marts", "aum", "dq_report"]
+
+    columns:
+      - name: total_records
+        data_tests:
+          - not_null
+      - name: pass_rate_pct
+        data_tests:
+          - not_null
+          - assert_column_values_between:
+              arguments:
+                min_val: 0
+                max_val: 100
+      - name: report_run_at
+        data_tests:
+          - not_null
+
+  - name: mart_aum_dq_failures
+    description: "All WARNING and FAIL records with DQ flag columns."
+    config:
+      tags: ["marts", "aum", "dq_report"]
+
+    columns:
+      - name: portfolio_id
+        data_tests:
+          - not_null
+      - name: dq_quality_label
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['WARNING', 'FAIL']
+      - name: dq_total_flags
+        data_tests:
+          - not_null
+          - assert_column_values_between:
+              arguments:
+                min_val: 1
+                max_val: 21

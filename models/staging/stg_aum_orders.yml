@@ -1,0 +1,168 @@
+version: 2
+
+models:
+  - name: stg_aum_orders
+    description: "Staged AUM orders view. Trimmed, cast, currency uppercased."
+    config:
+      tags: ["staging", "aum"]
+
+    data_tests:
+      - assert_no_duplicate_combinations:
+          arguments:
+            combination_of_columns:
+              - portfolio_id
+              - client_id
+
+    columns:
+
+      - name: portfolio_id
+        description: "Trimmed unique portfolio identifier."
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                severity: warn
+          - assert_regex_match:
+              config:
+                severity: warn
+              arguments:
+                regex_pattern: "^PORT-[0-9]{6}$"
+
+      - name: client_id
+        description: "Trimmed unique client identifier."
+        data_tests:
+          - not_null
+          - assert_regex_match:
+              config:
+                severity: warn
+              arguments:
+                regex_pattern: "^CLT-[0-9]{5}$"
+
+      - name: client_name
+        description: "Client display name."
+        data_tests:
+          - not_null
+          - assert_column_not_empty_string
+
+      - name: client_tier
+        description: "Client segmentation tier."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Retail HNW', 'HNWI', 'UHNWI', 'Family Office', 'Institutional']
+
+      - name: relationship_manager
+        description: "Assigned relationship manager."
+        data_tests:
+          - not_null
+
+      - name: custodian
+        description: "Portfolio custodian."
+        data_tests:
+          - not_null
+
+      - name: geography
+        description: "Geographic region."
+        data_tests:
+          - not_null
+
+      - name: currency
+        description: "Base currency, 3-char ISO 4217, uppercased."
+        data_tests:
+          - not_null
+          - assert_column_length_equals:
+              arguments:
+                expected_length: 3
+
+      - name: asset_class
+        description: "Primary asset class."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Equities', 'Fixed Income', 'Cash & Equivalents', 'Real Estate',
+                         'Hedge Funds', 'Private Equity', 'Commodities', 'Crypto']
+
+      - name: risk_profile
+        description: "Portfolio risk profile."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Conservative', 'Moderate', 'Aggressive', 'Ultra-High Risk']
+
+      - name: benchmark
+        description: "Benchmark index."
+        data_tests:
+          - not_null
+
+      - name: status
+        description: "Current portfolio status."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Active', 'Closed', 'Suspended', 'Under Review']
+
+      - name: aum_usd
+        description: "AUM in USD, strictly positive."
+        data_tests:
+          - not_null
+          - assert_column_values_between:
+              arguments:
+                min_val: 1
+                max_val: 1000000000
+
+      - name: nav_per_unit
+        description: "NAV per unit, strictly positive."
+        data_tests:
+          - not_null
+          - assert_column_values_between:
+              arguments:
+                min_val: 1
+                max_val: 999999999
+
+      - name: ytd_return_pct
+        description: "YTD return percentage."
+        data_tests:
+          - not_null
+
+      - name: inception_return_pct
+        description: "Return since inception."
+        data_tests:
+          - not_null
+
+      - name: management_fee_pct
+        description: "Management fee 0.0 to 5.0."
+        data_tests:
+          - not_null
+          - assert_column_values_between:
+              arguments:
+                min_val: 0.0
+                max_val: 5.0
+
+      - name: performance_fee_pct
+        description: "Performance fee 0 to 50."
+        data_tests:
+          - not_null
+          - assert_column_values_between:
+              arguments:
+                min_val: 0
+                max_val: 50
+
+      - name: inception_date
+        description: "Portfolio inception date."
+        data_tests:
+          - not_null
+          - assert_date_column_not_in_future
+
+      - name: last_review_date
+        description: "Last review date."
+        data_tests:
+          - not_null
+
+      - name: _loaded_at
+        description: "UTC load timestamp."
+        data_tests:
+          - not_null

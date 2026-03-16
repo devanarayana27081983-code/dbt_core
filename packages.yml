@@ -1,0 +1,19 @@
+# packages.yml
+# Compatible with dbt-core 1.11.7 / dbt-snowflake 1.11.3
+# Install with: dbt deps
+
+packages:
+  # dbt-labs/dbt_utils  — helper macros (surrogate_key, pivot, unpivot, etc.)
+  # Requires dbt >= 1.3.0   ✔ (we have 1.11.7)
+  - package: dbt-labs/dbt_utils
+    version: "1.3.0"
+
+  # calogica/dbt_expectations — Great Expectations-style column tests
+  # Requires dbt >= 1.6.0   ✔
+  - package: calogica/dbt_expectations
+    version: "0.10.4"
+
+  # dbt-labs/audit_helper — row-count + column diff auditing
+  # Requires dbt >= 1.6.0   ✔
+  - package: dbt-labs/audit_helper
+    version: "0.12.0"
